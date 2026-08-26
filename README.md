@@ -6,6 +6,10 @@ Use Codex or Claude Code to wireframe directly in files. The browser is just the
 
 ![Canvas Lab interface preview](docs/interface-preview.png)
 
+## Why
+
+Wireframing with a coding agent normally means pasting screenshots back and forth. Canvas Lab removes that loop. The agent writes plain JSX files in the project folder and the browser shows the result next to the chat. Everything runs on your machine.
+
 ## Start
 
 Double-click `start.command`.
