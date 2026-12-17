@@ -795,15 +795,24 @@ class BridgeHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def parse_request(self) -> bool:
+        if not super().parse_request():
+            return False
+        host = f"{HOST}:{self.server.server_port}"
+        origin = self.headers.get("Origin")
+        if self.headers.get("Host") not in (host, f"localhost:{self.server.server_port}") or (
+            origin is not None and origin != f"http://{self.headers.get('Host')}"
+        ) or (self.command == "POST" and self.headers.get_content_type() != "application/json"):
+            self.send_error(403)
+            return False
+        return True
+
     def send_json(self, status: int, payload: dict | list) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         try:
             self.send_response(status)
             self.send_header("content-type", "application/json; charset=utf-8")
             self.send_header("content-length", str(len(body)))
-            self.send_header("access-control-allow-origin", "*")
-            self.send_header("access-control-allow-methods", "GET, POST, OPTIONS")
-            self.send_header("access-control-allow-headers", "content-type")
             self.end_headers()
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
